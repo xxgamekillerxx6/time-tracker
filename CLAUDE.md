@@ -15,13 +15,23 @@ This is a **learning project**. Aleksandar writes the application code himself. 
   dependency only when it clearly earns its place.
 - Explanations in lessons are in English. Chat can be Serbian or English.
 
+- Build in the phases listed in `docs/guide/README.md`. Write one phase's lessons, then wait for
+  Aleksandar to confirm the checkpoint (and say "next") before writing the next phase.
+- Before any code, warn about the edge cases involved. When he pastes an error, diagnose the root
+  cause first, then give the exact fix.
+
 ## Stack and conventions
 
-- npm workspaces: `apps/api` (`@tt/api`), `apps/web` (`@tt/web`).
-- API: Node 24 runs `.ts` files directly (type stripping). Imports use the `.ts` extension.
-  Only erasable TS syntax is allowed (no `enum`, no constructor parameter properties).
-- DB: PostgreSQL 17 via `compose.yaml`; schema in `apps/api/src/db/schema.ts`; migrations by
-  drizzle-kit in `apps/api/drizzle/`.
+- npm workspaces: `apps/api` (`@tt/api`: API, worker, migrations), `apps/web` (`@tt/web`).
+- API: Node 24 runs `.ts` files directly (type stripping), with no build step. Imports use the `.ts`
+  extension. Only erasable TS syntax is allowed (no `enum`, no parameter properties, no legacy decorators).
+- Everything runs in Docker (`docker-compose.yml`): proxy (Caddy), web (Vite), api, worker, migrate
+  (one-off), db (Postgres 17), redis (8), storage (SeaweedFS, S3 API; MinIO CE is archived).
+  Dev hot reload uses `docker compose watch`, because bind-mount file events don't work on Windows.
+- DB: schema split per domain in `apps/api/src/db/schema/`; migrations in `apps/api/drizzle/`.
+  Custom SQL (e.g. the exclusion constraint) goes in `drizzle-kit generate --custom` migrations.
+- Invariants: timestamptz/UTC everywhere, money as integer cents, rate history (never update rates),
+  one running timer per user (partial unique index), no overlapping entries (EXCLUDE constraint).
 - Tests: `node --test`, using Fastify `app.inject()` for HTTP tests.
 
 ## Progress

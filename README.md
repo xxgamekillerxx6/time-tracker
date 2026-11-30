@@ -1,56 +1,57 @@
 # Time Tracker
 
-A self-hosted time-tracking app for a small dev office, built from scratch as a
-**full-stack + DevOps learning project**.
+An internal, self-hosted time tracking, project management and workforce analytics app, modeled on
+Clockify and built for one company's internal use. It's built from scratch as a **full-stack + DevOps
+learning project**.
 
-The office went from Clockify to Redmine, and everyone complains that logging time in
-Redmine is slow. This app does one thing well: **press start, do the work, press stop**.
+The office went from Clockify to Redmine, and everyone complains that logging time in Redmine is
+slow. This app aims to be the best of both: press start, do the work, press stop. It also covers
+the timesheets, approvals, invoicing and reports a company needs around that.
 
-> I write every line of the app myself while following the step-by-step guide in
-> [`docs/guide/`](docs/guide/README.md). Each lesson shows the code *and* explains what
-> each part does.
+> I write every line of the app myself, following the step-by-step guide in
+> [`docs/guide/`](docs/guide/README.md). Each lesson shows the code *and* explains why and what each part does.
 
-## Features (MVP)
-
-- ⏱️ One-click running timer (only one per person, enforced by the database)
-- ✍️ Manual entries for forgotten time
-- 📅 Weekly timesheet
-- 🗂️ Clients and projects, billable / non-billable
-- 📊 Reports: hours per project / person / week, CSV export
-- 🔐 Accounts with admin / member roles
-
-## Stack
-
-| Layer | Choice | Why |
-|---|---|---|
-| Backend | Node.js 24 + TypeScript + [Fastify](https://fastify.dev) | Node runs `.ts` directly (no build step), and Fastify is fast and explicit |
-| Database | PostgreSQL 17 + [Drizzle ORM](https://orm.drizzle.team) | Type-safe SQL that still *looks* like SQL, plus versioned migrations |
-| Frontend | React + Vite + TypeScript | The industry default, with fast dev feedback |
-| Tests | `node:test` + Fastify `inject()` | Built into Node, nothing extra to install |
-| DevOps | Docker, Docker Compose, GitHub Actions, GHCR | The whole system starts with one command, and CI runs on every push |
-
-## Project layout
+## Architecture
 
 ```
-apps/
-  api/        Fastify REST API (TypeScript)
-  web/        React SPA (Vite)
-docs/
-  guide/      step-by-step lessons — start here
-  research/   open-source alternatives we looked at
-compose.yaml  local stack (Postgres now; api + web later)
+browser ──► proxy (Caddy) ──► /api/* ──► api (Fastify) ──► Postgres · Redis · S3 storage
+                         └──► /*     ──► web (React/Vite)
+                              worker (BullMQ) ◄── Redis queue        migrate (runs once, then exits)
 ```
+
+| Layer | Choice |
+|---|---|
+| Frontend | React 19 + Vite + TypeScript |
+| API | Node.js 24 (runs `.ts` directly) + Fastify |
+| Database | PostgreSQL 17 + Drizzle ORM (versioned SQL migrations) |
+| Cache / queue / pub-sub | Redis 8 + BullMQ worker |
+| Object storage | SeaweedFS (S3-compatible) |
+| Reverse proxy | Caddy (automatic HTTPS in production) |
+| DevOps | Docker multi-stage builds, Docker Compose, GitHub Actions |
+
+Why each choice, and the edge cases they handle (time zones, overlapping entries, timer persistence,
+container networking, volumes): [docs/guide/phase-1/1.0-architecture.md](docs/guide/phase-1/1.0-architecture.md).
+
+## Roadmap
+
+1. **Architecture, Docker environment, database schema** ← in progress
+2. Authentication, RBAC, clients/projects/tasks/tags
+3. Live timer, manual entries, weekly timesheet
+4. Calendar, Pomodoro, idle detection, kiosk mode
+5. Rates, budgets, expenses, invoicing
+6. Approvals, time off, scheduling, audit log
+7. Dashboards, reports, exports, webhooks, production CI/CD
 
 ## Quick start
 
-Works once lessons 00–03 are done:
+Needs Docker Desktop and Node 24. Works once Phase 1 is done.
 
 ```bash
 cp .env.example .env
-docker compose up -d --wait     # Postgres
 npm install
-npm run db:migrate -w @tt/api
-npm run dev -w @tt/api          # http://localhost:3000/health
+docker compose up -d --build --wait
+open http://localhost:8080
+docker compose watch          # hot reload while you code
 ```
 
 ## Why not just use an existing tool?

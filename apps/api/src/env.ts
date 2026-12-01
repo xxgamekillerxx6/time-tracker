@@ -1,5 +1,5 @@
 export function requireEnv(name: string): string {
-    const value = process.env[name];
-    if (!value) throw new Error(`Missing required enviroment variables: ${name}`);
-    return value;
+  const value = process.env[name];
+  if (!value) throw new Error(`Missing required enviroment variables: ${name}`);
+  return value;
 }

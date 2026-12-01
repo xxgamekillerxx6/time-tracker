@@ -21,7 +21,8 @@ in your setup or a typo, and that's a good bug to hunt. Paste the error to Claud
 Each phase ends with a checkpoint. Confirm it works before the next phase gets written.
 
 ### Phase 1: Architecture, Docker environment, database schema
-- [ ] [00 · Tools and repo setup](00-setup.md)
+- [x] [00 · Tools and repo setup](00-setup.md)
+- [ ] [01 · Prettier: automatic code formatting](01-prettier.md)
 - [ ] [1.0 · Architecture decisions and the edge cases to know first](phase-1/1.0-architecture.md)
 - [ ] [1.1 · API skeleton: Fastify, health/readiness, Redis, the worker](phase-1/1.1-api-skeleton.md)
 - [ ] [1.2 · Web skeleton: React + Vite](phase-1/1.2-web-skeleton.md)

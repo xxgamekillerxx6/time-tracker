@@ -9,7 +9,7 @@ slow. This app aims to be the best of both: press start, do the work, press stop
 the timesheets, approvals, invoicing and reports a company needs around that.
 
 > I write every line of the app myself, following the step-by-step guide in
-> [`docs/guide/`](docs/guide/README.md). Each lesson shows the code *and* explains why and what each part does.
+> [`docs/guide/`](docs/guide/README.md). Each lesson shows the code _and_ explains why and what each part does.
 
 ## Architecture
 
@@ -19,15 +19,15 @@ browser ──► proxy (Caddy) ──► /api/* ──► api (Fastify) ──�
                               worker (BullMQ) ◄── Redis queue        migrate (runs once, then exits)
 ```
 
-| Layer | Choice |
-|---|---|
-| Frontend | React 19 + Vite + TypeScript |
-| API | Node.js 24 (runs `.ts` directly) + Fastify |
-| Database | PostgreSQL 17 + Drizzle ORM (versioned SQL migrations) |
-| Cache / queue / pub-sub | Redis 8 + BullMQ worker |
-| Object storage | SeaweedFS (S3-compatible) |
-| Reverse proxy | Caddy (automatic HTTPS in production) |
-| DevOps | Docker multi-stage builds, Docker Compose, GitHub Actions |
+| Layer                   | Choice                                                    |
+| ----------------------- | --------------------------------------------------------- |
+| Frontend                | React 19 + Vite + TypeScript                              |
+| API                     | Node.js 24 (runs `.ts` directly) + Fastify                |
+| Database                | PostgreSQL 17 + Drizzle ORM (versioned SQL migrations)    |
+| Cache / queue / pub-sub | Redis 8 + BullMQ worker                                   |
+| Object storage          | SeaweedFS (S3-compatible)                                 |
+| Reverse proxy           | Caddy (automatic HTTPS in production)                     |
+| DevOps                  | Docker multi-stage builds, Docker Compose, GitHub Actions |
 
 Why each choice, and the edge cases they handle (time zones, overlapping entries, timer persistence,
 container networking, volumes): [docs/guide/phase-1/1.0-architecture.md](docs/guide/phase-1/1.0-architecture.md).

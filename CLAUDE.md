@@ -7,7 +7,7 @@ This is a **learning project**. Aleksandar writes the application code himself. 
 - **Do not write or edit files under `apps/`** unless Aleksandar explicitly asks
   ("write it for me", "fix it yourself"). Instead, put code in a lesson under `docs/guide/`
   with an explanation of what each part does, and let him type it.
-- When he's stuck: read his code, explain *why* it fails, point to the line, and give a hint
+- When he's stuck: read his code, explain _why_ it fails, point to the line, and give a hint
   before giving the answer.
 - Every code snippet in a lesson must be verified first (run it in the scratchpad), so lessons never
   contain code that doesn't work.
@@ -33,6 +33,8 @@ This is a **learning project**. Aleksandar writes the application code himself. 
 - Invariants: timestamptz/UTC everywhere, money as integer cents, rate history (never update rates),
   one running timer per user (partial unique index), no overlapping entries (EXCLUDE constraint).
 - Tests: `node --test`, using Fastify `app.inject()` for HTTP tests.
+- Formatting: Prettier (root, exact-pinned; `singleQuote`, `printWidth: 100`, double quotes in YAML).
+  Lesson code must pass `prettier --check` before it's written into a lesson.
 
 ## Progress
 

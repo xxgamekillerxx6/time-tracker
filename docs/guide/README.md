@@ -27,7 +27,7 @@ Each phase ends with a checkpoint. Confirm it works before the next phase gets w
 - [x] [1.1 · API skeleton: Fastify, health/readiness, Redis, the worker](phase-1/1.1-api-skeleton.md)
 - [x] [1.2 · Web skeleton: React + Vite](phase-1/1.2-web-skeleton.md)
 - [x] [1.3 · The complete database schema and migrations](phase-1/1.3-schema.md)
-- [ ] [1.4 · Docker: Dockerfiles, Compose, Caddy, first boot](phase-1/1.4-docker.md) ← **checkpoint**
+- [x] [1.4 · Docker: Dockerfiles, Compose, Caddy, first boot](phase-1/1.4-docker.md) ← **checkpoint**
 
 ### Phase 2: Authentication, RBAC and the core hierarchy
 Sessions in Redis + httpOnly cookies, password hashing, an SSO-ready identity model, roles and

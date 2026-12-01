@@ -37,7 +37,8 @@ This is a **learning project**. Aleksandar writes the application code himself. 
   their group members' entries; admins edit anyone's. Edits to someone else's entry are audit-logged.
   A person in several groups can be edited by the leader of any of them. Admins see the whole audit
   log, and leaders see it for their group members, shown as readable sentences, not raw JSON.
-  Approved weeks are read-only for the member. Details are in `docs/guide/README.md` (Phases 2 and 6).
+  Approved weeks are read-only for the member; a leader/admin edit keeps the week approved (marked
+  "edited after approval"). Only team leaders approve, not PMs. Admins bypass the lock date. Details are in `docs/guide/README.md` (Phases 2 and 6).
 - Tests: `node --test`, using Fastify `app.inject()` for HTTP tests.
 - Formatting: Prettier (root, exact-pinned; `singleQuote`, `printWidth: 100`, double quotes in YAML).
   Lesson code must pass `prettier --check` before it's written into a lesson.

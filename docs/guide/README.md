@@ -72,7 +72,16 @@ Timesheet approval, time-off requests, capacity scheduling, period locking, time
 and **never blocks logging time**: every entry counts the moment it's saved. With approval on, a member submits a week. Their team manager **approves** it
 or **rejects** it with a reason, and a rejected week goes back to the member to fix and resubmit.
 An approved week is read-only for the member. Their manager or an admin can still edit it, and
-that edit is audit-logged. This phase adds a `review_note` column (the rejection reason) to
+that edit is audit-logged. Details (decided 2026-12-01, see [Clockify reference](../research/clockify.md) §4-5):
+- A leader/admin editing an **approved** week leaves it approved. The week is marked "edited after
+  approval" and the change is audit-logged.
+- A member adding a **new entry** to an approved week: that entry needs approval (like Clockify), and
+  the week shows "partly approved" until it's approved too.
+- **Only team leaders approve.** Project managers see their projects' hours but don't approve.
+- **Lock date** (`settings.locked_before`): no one but admins can create or change time before it.
+  It's for closed payroll months.
+
+This phase adds a `review_note` column (the rejection reason) to
 `timesheet_approvals`, plus `approval_enabled` and `approval_period` (weekly by default) to `settings`,
 through a new migration.
 

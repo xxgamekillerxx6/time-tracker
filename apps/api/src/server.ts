@@ -1,8 +1,10 @@
 import { buildApp } from './app.ts';
+import { sqlClient } from './db/client.ts';
 import { redis } from './redis.ts';
 
 const app = buildApp({
   checks: {
+    db: () => sqlClient`select 1`,
     redis: () => redis.ping(),
   },
 });
@@ -11,6 +13,7 @@ const app = buildApp({
 async function shutdown(signal: string) {
   app.log.info(`${signal} received, shutting down`);
   await app.close();
+  await sqlClient.end();
   redis.disconnect();
   process.exit(0);
 }

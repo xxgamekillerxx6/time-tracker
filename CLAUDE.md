@@ -32,6 +32,9 @@ This is a **learning project**. Aleksandar writes the application code himself. 
   Custom SQL (e.g. the exclusion constraint) goes in `drizzle-kit generate --custom` migrations.
 - Invariants: timestamptz/UTC everywhere, money as integer cents, rate history (never update rates),
   one running timer per user (partial unique index), no overlapping entries (EXCLUDE constraint).
+- Permissions (decided): users edit their own entries; team managers view, edit and approve/reject
+  their group members' entries; admins edit anyone's. Edits to someone else's entry are audit-logged.
+  Approved weeks are read-only for the member. Details are in `docs/guide/README.md` (Phases 2 and 6).
 - Tests: `node --test`, using Fastify `app.inject()` for HTTP tests.
 - Formatting: Prettier (root, exact-pinned; `singleQuote`, `printWidth: 100`, double quotes in YAML).
   Lesson code must pass `prettier --check` before it's written into a lesson.

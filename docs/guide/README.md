@@ -42,6 +42,11 @@ permissions, CRUD API + UI for clients, projects, tasks and tags, a shared types
 | `admin` | view + edit | view + edit | view + edit |
 
 Every edit to someone else's entry is written to `audit_logs` (who, what, before/after).
+A person in several groups can be edited by the leader of **any** of their groups.
+
+**Decided (2026-12-01): overlapping entries are allowed** (like Clockify). Saving an overlapping
+entry shows a warning naming the entry it overlaps (Phase 3), and the time audit flags all
+overlaps (Phase 6).
 
 ### Phase 3: Core timekeeping engine
 A server-side live timer that survives refreshes and stays in sync across tabs (Redis pub/sub + WebSocket),
@@ -63,6 +68,12 @@ or **rejects** it with a reason, and a rejected week goes back to the member to 
 An approved week is read-only for the member. Their manager or an admin can still edit it, and
 that edit is audit-logged. This phase adds a `review_note` column (the rejection reason) to
 `timesheet_approvals` through a new migration.
+
+**Decided (2026-12-01): readable audit log.** Admins see every change, and team leaders see changes
+to their group members' entries. Each change is shown as a sentence, not raw JSON, e.g. *"Marko
+changed Ana's entry on Mon 1 Dec: 10:00–11:00 → 10:00–11:30, project Backend → Frontend"*, with
+filters by person, date and who made the change. This phase adds a `subject_user_id` column
+(whose data was changed) to `audit_logs`, so "changes to my team's entries" is a fast query.
 
 ### Phase 7: Dashboards, reports, exports, webhooks, production CI/CD
 Dashboards, reports (summary, detailed, weekly, attendance, expenses), CSV/PDF/Excel export,

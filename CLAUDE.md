@@ -29,11 +29,14 @@ This is a **learning project**. Aleksandar writes the application code himself. 
   (one-off), db (Postgres 17), redis (8), storage (SeaweedFS, S3 API; MinIO CE is archived).
   Dev hot reload uses `docker compose watch`, because bind-mount file events don't work on Windows.
 - DB: schema split per domain in `apps/api/src/db/schema/`; migrations in `apps/api/drizzle/`.
-  Custom SQL (e.g. the exclusion constraint) goes in `drizzle-kit generate --custom` migrations.
+  SQL that Drizzle can't express goes in `drizzle-kit generate --custom` migrations.
 - Invariants: timestamptz/UTC everywhere, money as integer cents, rate history (never update rates),
-  one running timer per user (partial unique index), no overlapping entries (EXCLUDE constraint).
+  one running timer per user (partial unique index). Overlapping entries are ALLOWED (decided):
+  the UI warns and the time audit flags them.
 - Permissions (decided): users edit their own entries; team managers view, edit and approve/reject
   their group members' entries; admins edit anyone's. Edits to someone else's entry are audit-logged.
+  A person in several groups can be edited by the leader of any of them. Admins see the whole audit
+  log, and leaders see it for their group members, shown as readable sentences, not raw JSON.
   Approved weeks are read-only for the member. Details are in `docs/guide/README.md` (Phases 2 and 6).
 - Tests: `node --test`, using Fastify `app.inject()` for HTTP tests.
 - Formatting: Prettier (root, exact-pinned; `singleQuote`, `printWidth: 100`, double quotes in YAML).

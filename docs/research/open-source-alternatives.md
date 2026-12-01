@@ -28,10 +28,10 @@ number of users. Free-plan limits as of November 2026:
 | **Connecteam** | Up to 10 users | Shift scheduling plus basic time clock for small teams | Over 10 people means a paid plan. |
 | **Tickin** | Up to 10 employees | Clock in/out from Slack or Teams, attendance, leave, payroll | No desktop app (idle/activity tracking) on free. Paid above 10. |
 | **Harvest** | 1 seat, 2 projects | Time tracking tied to invoicing | Only for solo freelancers. |
-| **Clockify** (what the office used) | Unlimited users on the free tier | Full timer, projects, reports | Advanced features (approvals, rates per user, audit) are paid. |
+| **Clockify** (what the office used) | Up to 5 users (it used to be unlimited) | Full timer, projects, reports | Advanced features (approvals, rates per user, audit) are paid. |
 
-For an office of more than 10 people, only Jibble (attendance-focused) and Clockify stay free, and
-the office already left Clockify. The self-hosted tools above are free at any size.
+For an office of more than 10 people, only Jibble (attendance-focused) stays free. The self-hosted
+tools above are free at any size. Full details on how Clockify works: [clockify.md](clockify.md).
 
 ## Recommendation for the office
 
@@ -62,6 +62,7 @@ What our MVP takes from these tools:
 - solidtime Docker image: https://hub.docker.com/r/solidtime/solidtime
 - Kimai: https://www.kimai.org/en/open-source-time-tracker
 - Kimai overview: https://openalternative.co/kimai
+- Clockify pricing (Free plan: up to 5 users): https://clockify.me/pricing
 - Clockify open-source alternatives: https://alternativeto.net/software/clockify/?license=opensource
 - 2026 comparison: https://www.chronoid.app/blog/open-source-time-tracking-software
 - TimeTracker (DRYTRIX): https://github.com/DRYTRIX/TimeTracker and https://timetracker.drytrix.com/

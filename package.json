@@ -1,0 +1,6 @@
+{
+    "name": "time-tracker",
+    "private": "true",
+    "workspaces": ["apps/*"],
+    "engines": {"node": ">=24"}
+}

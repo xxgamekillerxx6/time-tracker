@@ -22,7 +22,11 @@ This is a **learning project**. Aleksandar writes the application code himself. 
 
 ## Stack and conventions
 
-- npm workspaces: `apps/api` (`@tt/api`: API, worker, migrations), `apps/web` (`@tt/web`).
+- npm workspaces: `apps/api` (`@tt/api`: API, worker, migrations), `apps/web` (`@tt/web`),
+  `packages/shared` (`@tt/shared`: zod input schemas + response types used by both). Define fields
+  once without defaults; create schemas add defaults, update schemas are `.partial()` without them
+  (zod's `.partial()` keeps defaults).
+- Roles are `admin | user` (Phase 2). Managers are per group / per project (`is_manager`), never global.
 - API: Node 24 runs `.ts` files directly (type stripping), with no build step. Imports use the `.ts`
   extension. Only erasable TS syntax is allowed (no `enum`, no parameter properties, no legacy decorators).
 - Everything runs in Docker (`docker-compose.yml`): proxy (Caddy), web (Vite), api, worker, migrate
@@ -39,7 +43,11 @@ This is a **learning project**. Aleksandar writes the application code himself. 
   log, and leaders see it for their group members, shown as readable sentences, not raw JSON.
   Approved weeks are read-only for the member; a leader/admin edit keeps the week approved (marked
   "edited after approval"). Only team leaders approve, not PMs. Admins bypass the lock date. Details are in `docs/guide/README.md` (Phases 2 and 6).
-- Tests: `node --test`, using Fastify `app.inject()` for HTTP tests.
+- Tests: `node --test`, using Fastify `app.inject()` for HTTP tests. Unit tests `*.test.ts`
+  (`npm test`, no DB); integration tests `*.itest.ts` (`docker compose exec api npm run test:int`,
+  database `<name>_test` + Redis db 1, via `src/test/setup.ts`).
+- Lessons with code are written as templates and rendered from verified code
+  (`@@file path@@` lines), so lesson code always equals tested code.
 - Formatting: Prettier (root, exact-pinned; `singleQuote`, `printWidth: 100`, double quotes in YAML).
   Lesson code must pass `prettier --check` before it's written into a lesson.
 

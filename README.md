@@ -34,8 +34,8 @@ container networking, volumes): [docs/guide/phase-1/1.0-architecture.md](docs/gu
 
 ## Roadmap
 
-1. **Architecture, Docker environment, database schema** ← in progress
-2. Authentication, RBAC, clients/projects/tasks/tags
+1. Architecture, Docker environment, database schema ✅
+2. **Authentication, RBAC, clients/projects/tasks/tags** ← in progress
 3. Live timer, manual entries, weekly timesheet
 4. Calendar, Pomodoro, idle detection, kiosk mode
 5. Rates, budgets, expenses, invoicing

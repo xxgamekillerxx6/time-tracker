@@ -30,8 +30,17 @@ Each phase ends with a checkpoint. Confirm it works before the next phase gets w
 - [x] [1.4 · Docker: Dockerfiles, Compose, Caddy, first boot](phase-1/1.4-docker.md) ← **checkpoint**
 
 ### Phase 2: Authentication, RBAC and the core hierarchy
-Sessions in Redis + httpOnly cookies, password hashing, an SSO-ready identity model, roles and
-permissions, CRUD API + UI for clients, projects, tasks and tags, a shared types package.
+- [ ] [2.0 · Design: auth, roles and the edge cases to know first](phase-2/2.0-design.md)
+- [ ] [2.1 · Shared package, the roles migration, Docker updates](phase-2/2.1-shared-and-migration.md)
+- [ ] [2.2 · Passwords and sessions](phase-2/2.2-passwords-sessions.md)
+- [ ] [2.3 · Permissions and the CRUD routes](phase-2/2.3-crud-api.md)
+- [ ] [2.4 · Login API, wiring it up, the first admin, integration tests](phase-2/2.4-auth-api.md)
+- [ ] [2.5 · Frontend foundation: router, API client, login, layout](phase-2/2.5-frontend-foundation.md)
+- [ ] [2.6 · Frontend pages](phase-2/2.6-frontend-pages.md) ← **checkpoint**
+
+**Decided (2026-12-02): roles are `admin | user`.** "Team leader" and "project manager" are per group
+(`user_group_members.is_manager`) and per project (`project_members.is_manager`), not global roles.
+Migration `0001_simplify_roles` turns the old `project_manager` / `team_manager` values into `user`.
 
 **Decided (2026-12-01): who can edit time entries**
 

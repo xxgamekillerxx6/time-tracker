@@ -30,8 +30,8 @@ Each phase ends with a checkpoint. Confirm it works before the next phase gets w
 - [x] [1.4 · Docker: Dockerfiles, Compose, Caddy, first boot](phase-1/1.4-docker.md) ← **checkpoint**
 
 ### Phase 2: Authentication, RBAC and the core hierarchy
-- [ ] [2.0 · Design: auth, roles and the edge cases to know first](phase-2/2.0-design.md)
-- [ ] [2.1 · Shared package, the roles migration, Docker updates](phase-2/2.1-shared-and-migration.md)
+- [x] [2.0 · Design: auth, roles and the edge cases to know first](phase-2/2.0-design.md)
+- [x] [2.1 · Shared package, the roles migration, Docker updates](phase-2/2.1-shared-and-migration.md)
 - [ ] [2.2 · Passwords and sessions](phase-2/2.2-passwords-sessions.md)
 - [ ] [2.3 · Permissions and the CRUD routes](phase-2/2.3-crud-api.md)
 - [ ] [2.4 · Login API, wiring it up, the first admin, integration tests](phase-2/2.4-auth-api.md)

@@ -49,6 +49,9 @@ services:
             - node_modules/
         - action: rebuild
           path: ./apps/web/package.json
+        - action: sync
+          path: ./packages/shared/src
+          target: /app/packages/shared/src
 
   # ---------- backend ----------
   migrate:
@@ -86,6 +89,9 @@ services:
           target: /app/apps/api/src
         - action: rebuild
           path: ./apps/api/package.json
+        - action: sync
+          path: ./packages/shared/src
+          target: /app/packages/shared/src
 
   worker:
     build: *api-build
@@ -104,6 +110,9 @@ services:
           target: /app/apps/api/src
         - action: rebuild
           path: ./apps/api/package.json
+        - action: sync
+          path: ./packages/shared/src
+          target: /app/packages/shared/src
 
   # ---------- data ----------
   db:

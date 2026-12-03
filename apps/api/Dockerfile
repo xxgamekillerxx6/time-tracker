@@ -10,7 +10,9 @@ FROM base AS dev
 COPY package.json package-lock.json ./
 COPY apps/api/package.json apps/api/
 COPY apps/web/package.json apps/web/
+COPY packages/shared/package.json packages/shared/
 RUN npm ci -w @tt/api
+COPY packages/shared packages/shared
 COPY apps/api apps/api
 WORKDIR /app/apps/api
 EXPOSE 3000
@@ -21,12 +23,14 @@ FROM base AS prod-deps
 COPY package.json package-lock.json ./
 COPY apps/api/package.json apps/api/
 COPY apps/web/package.json apps/web/
+COPY packages/shared/package.json packages/shared/
 RUN npm ci -w @tt/api --omit=dev
 
 # ---------- prod: slim, non-root ----------
 FROM base AS prod
 ENV NODE_ENV=production TZ=UTC
 COPY --from=prod-deps /app /app
+COPY packages/shared/src packages/shared/src
 COPY apps/api/src apps/api/src
 COPY apps/api/drizzle apps/api/drizzle
 USER node

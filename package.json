@@ -2,7 +2,8 @@
   "name": "time-tracker",
   "private": true,
   "workspaces": [
-    "apps/*"
+    "apps/*",
+    "packages/*"
   ],
   "engines": {
     "node": ">=24"

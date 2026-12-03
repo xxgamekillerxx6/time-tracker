@@ -1,6 +1,6 @@
 import { pgEnum } from 'drizzle-orm/pg-core';
 
-export const userRole = pgEnum('user_role', ['admin', 'project_manager', 'team_manager', 'user']);
+export const userRole = pgEnum('user_role', ['admin', 'user']);
 
 export const entrySource = pgEnum('entry_source', ['timer', 'manual', 'kiosk', 'import']);
 export const entryType = pgEnum('entry_type', ['work', 'break']);

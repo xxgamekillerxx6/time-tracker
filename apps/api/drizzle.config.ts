@@ -5,7 +5,7 @@ import { defineConfig } from 'drizzle-kit';
 try {
   process.loadEnvFile('../../.env');
 } catch {
-  // no .env (e.g. in CI): fall back to the real environment
+  // No .env (e.g. in CI): fall back to the real environment.
 }
 
 export default defineConfig({

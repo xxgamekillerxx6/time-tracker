@@ -1,8 +1,10 @@
 import { z } from 'zod';
 
-// -- building blocks --
+// ---------- building blocks ----------
+
 const name = z.string().trim().min(1, 'Required').max(200);
 const email = z.email().trim().toLowerCase();
+/** NIST: length matters more than complexity rules. */
 const password = z.string().min(10, 'At least 10 characters').max(200);
 const currency = z.string().regex(/^[A-Z]{3}$/, 'Three capital letters, e.g. EUR');
 const color = z.string().regex(/^#[0-9a-fA-F]{6}$/, 'A hex color, e.g. #3b82f6');
@@ -10,14 +12,16 @@ const color = z.string().regex(/^#[0-9a-fA-F]{6}$/, 'A hex color, e.g. #3b82f6')
 export const roles = ['admin', 'user'] as const;
 export type Role = (typeof roles)[number];
 
-// -- auth --
+// ---------- auth ----------
+
 export const loginInput = z.object({ email, password: z.string().min(1).max(200) });
 export const changePasswordInput = z.object({
   currentPassword: z.string().min(1).max(200),
   newPassword: password,
 });
 
-// -- users & groups --
+// ---------- users & groups (admin) ----------
+
 export const createUserInput = z.object({
   email,
   name,
@@ -31,7 +35,7 @@ export const updateUserInput = z
 export const groupInput = z.object({ name });
 export const memberInput = z.object({ isManager: z.boolean().default(false) });
 
-// -- clients, projects, tasks, tags --
+// ---------- clients, projects, tasks, tags ----------
 // Fields are defined once WITHOUT defaults. Create schemas add defaults; update schemas must
 // not have them: zod's .partial() keeps defaults, so a PATCH of just the name would reset
 // every other field to its default.
@@ -47,14 +51,12 @@ const projectFields = {
   billable: z.boolean(),
   isPublic: z.boolean(),
 };
-
 export const createProjectInput = z.object({
   ...projectFields,
   color: color.default('#3b82f6'),
   billable: z.boolean().default(true),
   isPublic: z.boolean().default(true),
 });
-
 export const updateProjectInput = z.object({ ...projectFields, archived: z.boolean() }).partial();
 
 export const createTaskInput = z.object({ name });
@@ -65,7 +67,7 @@ export const updateTaskInput = z
 export const createTagInput = z.object({ name });
 export const updateTagInput = z.object({ name, archived: z.boolean() }).partial();
 
-// -- response shapes --
+// ---------- response shapes (what the API sends back) ----------
 
 export interface User {
   id: string;
@@ -97,7 +99,7 @@ export interface Project {
   billable: boolean;
   isPublic: boolean;
   archived: boolean;
-  // True when the current user may manage this project
+  /** True when the current user may manage this project (admin or project manager). */
   canManage: boolean;
 }
 
@@ -120,6 +122,7 @@ export interface Tag {
   archived: boolean;
 }
 
+/** Every error response has this shape. */
 export interface ApiErrorBody {
   error: string;
   message: string;

@@ -50,6 +50,10 @@ This is a **learning project**. Aleksandar writes the application code himself. 
   (`@@file path@@` lines), so lesson code always equals tested code.
 - Formatting: Prettier (root, exact-pinned; `singleQuote`, `printWidth: 100`, double quotes in YAML).
   Lesson code must pass `prettier --check` before it's written into a lesson.
+- Comments: `/** ... */` above a declaration or field says what it is (shows on hover). A full-line
+  `// ...` says why: a capitalized sentence ending with a period. A trailing comment after code is a
+  short lowercase note with no period (`// in KiB`). Section headers are `// ---------- name ----------`
+  (`# ---------- name ----------` in YAML and Dockerfiles).
 
 ## Progress
 

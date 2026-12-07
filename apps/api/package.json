@@ -6,7 +6,8 @@
     "test": "node --test \"src/**/*.test.ts\"",
     "typecheck": "tsc --noEmit",
     "db:generate": "drizzle-kit generate",
-    "db:studio": "drizzle-kit studio"
+    "db:studio": "drizzle-kit studio",
+    "test:int": "node --test --test-concurrency=1 \"src/**/*.itest.ts\""
   },
   "dependencies": {
     "@fastify/cookie": "^11.1.5",

@@ -1,6 +1,10 @@
 import { buildApp } from './app.ts';
-import { sqlClient } from './db/client.ts';
+import { createDb } from './db/client.ts';
+import { requireEnv } from './env.ts';
 import { redis } from './redis.ts';
+import { apiRoutes } from './routes/index.ts';
+
+const { sqlClient, db } = createDb(requireEnv('DATABASE_URL'));
 
 const app = buildApp({
   checks: {
@@ -8,6 +12,7 @@ const app = buildApp({
     redis: () => redis.ping(),
   },
 });
+await app.register(apiRoutes, { prefix: '/api', db, redis });
 
 // `docker stop` sends SIGTERM: finish in-flight requests, close connections, exit.
 async function shutdown(signal: string) {

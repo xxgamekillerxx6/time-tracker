@@ -67,14 +67,14 @@ A server-side live timer that survives refreshes and stays in sync across tabs (
 manual entries, tags, billable flags, the weekly timesheet grid, and timezone-correct week boundaries.
 
 **Planned lessons (2026-12-07):**
-- [ ] 3.0 · Design: time entries and the edge cases to know first
-- [ ] 3.1 · UI foundation: a Clockify-style app shell and reusable components
-- [ ] 3.2 · Shared entry schemas and the duration parser (`2h`, `1:30`, `1.5`, `90m`), with unit tests
-- [ ] 3.3 · Time entry API: timer start/stop, manual entries, edit, delete, continue, tags, overlap warnings
-- [ ] 3.4 · Weeks and time zones: week ranges in the user's zone, the timesheet endpoint, DST tests
-- [ ] 3.5 · Live sync: WebSocket + Redis pub/sub, so every tab and device sees the timer at once
-- [ ] 3.6 · Time tracker page: the tracker bar, entries grouped by day, inline edit
-- [ ] 3.7 · Timesheet page: the weekly grid ← **checkpoint**
+- [ ] [3.0 · Design: time entries and the edge cases to know first](phase-3/3.0-design.md)
+- [ ] [3.1 · UI foundation: a Clockify-style app shell and reusable components](phase-3/3.1-ui-foundation.md)
+- [ ] [3.2 · Shared entry schemas and the duration parser (`2h`, `1:30`, `1.5`, `90m`), with unit tests](phase-3/3.2-shared-time.md)
+- [ ] [3.3 · Time entry API: timer start/stop, manual entries, edit, delete, continue, tags, overlap warnings](phase-3/3.3-entry-api.md)
+- [ ] [3.4 · Weeks and time zones: week ranges in the user's zone, the timesheet endpoint, DST tests](phase-3/3.4-weeks-timesheet-api.md)
+- [ ] [3.5 · Live sync: WebSocket + Redis pub/sub, so every tab and device sees the timer at once](phase-3/3.5-live-sync.md)
+- [ ] [3.6 · Time tracker page: the tracker bar, entries grouped by day, inline edit](phase-3/3.6-tracker-page.md)
+- [ ] [3.7 · Timesheet page: the weekly grid](phase-3/3.7-timesheet-page.md) ← **checkpoint**
 
 **3.1 UI foundation** comes before any timer code, so the daily screens are built in the final style.
 UI was colleagues' main complaint about Redmine, and the app should feel like Clockify: same layout and

@@ -7,14 +7,14 @@ import { Layout } from './Layout.tsx';
 import { AccountPage } from './pages/AccountPage.tsx';
 import { ClientsPage } from './pages/ClientsPage.tsx';
 import { ErrorPage } from './pages/ErrorPage.tsx';
-import { GroupsPage } from './pages/GroupsPage.tsx';
-import { HomePage } from './pages/HomePage.tsx';
 import { LoginPage } from './pages/LoginPage.tsx';
 import { NotFoundPage } from './pages/NotFoundPage.tsx';
 import { ProjectPage } from './pages/ProjectPage.tsx';
 import { ProjectsPage } from './pages/ProjectsPage.tsx';
 import { TagsPage } from './pages/TagsPage.tsx';
-import { UsersPage } from './pages/UsersPage.tsx';
+import { TeamPage } from './pages/TeamPage.tsx';
+import { TimesheetPage } from './pages/TimesheetPage.tsx';
+import { TrackerPage } from './pages/TrackerPage.tsx';
 import './styles.css';
 
 const router = createBrowserRouter([
@@ -25,13 +25,13 @@ const router = createBrowserRouter([
       {
         element: <Layout />, // every page below needs a logged-in user
         children: [
-          { index: true, element: <HomePage /> },
+          { index: true, element: <TrackerPage /> },
+          { path: 'timesheet', element: <TimesheetPage /> },
           { path: 'projects', element: <ProjectsPage /> },
           { path: 'projects/:id', element: <ProjectPage /> },
           { path: 'clients', element: <ClientsPage /> },
           { path: 'tags', element: <TagsPage /> },
-          { path: 'users', element: <UsersPage /> },
-          { path: 'groups', element: <GroupsPage /> },
+          { path: 'team', element: <TeamPage /> },
           { path: 'account', element: <AccountPage /> },
           { path: '*', element: <NotFoundPage /> }, // any other URL
         ],

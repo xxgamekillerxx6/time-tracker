@@ -1,12 +1,16 @@
-/* Plain CSS on purpose: a design system comes later, once the screens are real. */
+/* Plain CSS with a few tokens. Change a colour here and the whole app follows. */
 :root {
-  --bg: #f7f7f8;
+  --bg: #f2f4f7;
   --surface: #ffffff;
-  --text: #1c1c22;
-  --muted: #5e6070;
-  --border: #dcdce2;
-  --accent: #2563eb;
-  --danger: #b42318;
+  --text: #1d2433;
+  --muted: #667085;
+  --border: #dde1e8;
+  --accent: #1e88e5;
+  --accent-soft: #e3f0fc;
+  --danger: #c62828;
+  --warning-bg: #fff4e5;
+  --radius: 6px;
+  --space: 1rem;
   font-family: system-ui, sans-serif;
   color: var(--text);
   background: var(--bg);
@@ -16,63 +20,156 @@ body {
   margin: 0;
 }
 
-.app main {
-  max-width: 960px;
-  margin: 0 auto;
-  padding: 1.5rem 1rem;
+h1 {
+  font-size: 1.4rem;
+  font-weight: 600;
 }
 
-.nav {
+/* ---------- shell: top bar, sidebar, content ---------- */
+
+.shell {
+  display: grid;
+  grid-template-columns: 13rem 1fr;
+  grid-template-rows: auto 1fr;
+  min-height: 100vh;
+}
+
+.topbar {
+  grid-column: 1 / -1;
   display: flex;
-  flex-wrap: wrap;
-  gap: 1rem;
+  gap: var(--space);
   align-items: center;
-  padding: 0.75rem 1rem;
+  padding: 0.6rem var(--space);
   background: var(--surface);
   border-bottom: 1px solid var(--border);
 }
 
-.nav a {
-  color: var(--muted);
+.topbar a {
+  color: var(--text);
   text-decoration: none;
 }
 
-.nav a.active {
+.brand {
   color: var(--accent);
-  font-weight: 600;
 }
 
-.spacer {
-  flex: 1;
+.menu-button {
+  display: none;
 }
 
-.row {
+.sidebar {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  align-items: center;
-  margin-bottom: 1rem;
-}
-
-.stack {
-  display: grid;
-  gap: 0.75rem;
-  max-width: 24rem;
-}
-
-.card {
+  flex-direction: column;
+  padding: 0.5rem 0;
   background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 1rem;
-  margin-bottom: 1rem;
+  border-right: 1px solid var(--border);
 }
 
-.login {
-  display: grid;
-  gap: 0.75rem;
-  max-width: 20rem;
-  margin: 15vh auto 0;
+.sidebar .section {
+  margin: 1rem 1rem 0.25rem;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+}
+
+.sidebar a {
+  padding: 0.55rem 1rem;
+  color: var(--text);
+  text-decoration: none;
+  border-left: 3px solid transparent;
+}
+
+.sidebar a:hover {
+  background: var(--bg);
+}
+
+.sidebar a.active {
+  background: var(--accent-soft);
+  border-left-color: var(--accent);
+  color: var(--accent);
+}
+
+.content {
+  padding: 1.5rem;
+  min-width: 0; /* lets wide tables scroll instead of stretching the page */
+}
+
+/* Narrow screens: the sidebar slides over the page when the menu button is pressed. */
+@media (max-width: 800px) {
+  .shell {
+    grid-template-columns: 1fr;
+  }
+
+  .menu-button {
+    display: inline-block;
+  }
+
+  .sidebar {
+    display: none;
+  }
+
+  .menu-open .sidebar {
+    display: flex;
+    position: fixed;
+    inset: 3.2rem auto 0 0;
+    width: 15rem;
+    z-index: 10;
+    box-shadow: 0 0 1rem rgb(0 0 0 / 0.2);
+  }
+
+  .content {
+    padding: 1rem;
+  }
+}
+
+/* ---------- controls ---------- */
+
+input,
+select,
+button,
+textarea {
+  font: inherit;
+  padding: 0.4rem 0.6rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:hover {
+  border-color: var(--muted);
+}
+
+button.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: white;
+}
+
+button.danger {
+  color: var(--danger);
+}
+
+button.icon {
+  border: none;
+  background: none;
+  font-size: 1.2rem;
+  padding: 0.2rem 0.5rem;
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
 label {
@@ -86,54 +183,313 @@ label.inline {
   align-items: center;
 }
 
-input,
-select,
-button {
-  font: inherit;
+/* A long option, like a time zone name, mustn't make the page wider than the screen: the select
+   shrinks to its label, and minmax(0, 1fr) lets the label's grid column shrink below its content. */
+select {
+  max-width: 100%;
+}
+
+label,
+.stack {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* ---------- layout helpers ---------- */
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  margin-bottom: var(--space);
+}
+
+.stack {
+  display: grid;
+  gap: 0.75rem;
+}
+
+/* Rows inside a toolbar, a table cell or a card header need no gap below them. */
+.toolbar .row,
+td .row,
+.row h2 {
+  margin: 0;
+}
+
+.list + .row {
+  margin-top: 0.75rem;
+}
+
+.spacer {
+  flex: 1;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: var(--space);
+  margin-bottom: var(--space);
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  margin-bottom: var(--space);
+}
+
+.tabs {
+  display: flex;
+  gap: 0.25rem;
+  margin-bottom: var(--space);
+  border-bottom: 1px solid var(--border);
+}
+
+.tabs button {
+  border: none;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  background: none;
+}
+
+.tabs button.active {
+  border-bottom-color: var(--accent);
+  color: var(--accent);
+}
+
+.dialog {
+  width: min(28rem, 90vw);
+  border: none;
+  border-radius: var(--radius);
+  padding: 1.25rem;
+}
+
+.dialog::backdrop {
+  background: rgb(0 0 0 / 0.35);
+}
+
+.dialog-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--space);
+}
+
+.dialog-header h2 {
+  margin: 0;
+  font-size: 1.15rem;
+}
+
+/* ---------- time tracker ---------- */
+
+.tracker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.tracker .description {
+  flex: 1;
+  min-width: 12rem;
+  font-size: 1.05rem;
+}
+
+.project-picker {
+  max-width: 14rem;
+}
+
+.clock {
+  font-variant-numeric: tabular-nums; /* digits don't jump around while the clock ticks */
+  min-width: 5rem;
+  text-align: right;
+}
+
+.tracker .primary {
+  min-width: 5.5rem;
+  text-transform: uppercase;
+}
+
+.tracker .stop {
+  background: var(--danger);
+  border-color: var(--danger);
+}
+
+.billable {
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.billable.on {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+.picker {
+  position: relative;
+}
+
+.picker summary {
+  list-style: none;
+  cursor: pointer;
   padding: 0.4rem 0.6rem;
   border: 1px solid var(--border);
-  border-radius: 6px;
+  border-radius: var(--radius);
+  max-width: 10rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.picker-menu {
+  position: absolute;
+  right: 0; /* opens leftwards: the Tags button sits near the right edge */
+  z-index: 5;
+  display: grid;
+  gap: 0.4rem;
+  min-width: 10rem;
+  padding: 0.75rem;
   background: var(--surface);
-  color: inherit;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: 0 0.25rem 1rem rgb(0 0 0 / 0.1);
 }
 
-button {
-  cursor: pointer;
+/* On a narrow screen the tag menu spans the screen, so it can't hang off either edge. */
+@media (max-width: 800px) {
+  .picker {
+    position: static;
+  }
+
+  .picker-menu {
+    left: 1rem;
+    right: 1rem;
+  }
 }
 
-button:disabled {
-  opacity: 0.5;
-  cursor: default;
+.day {
+  padding: 0;
 }
 
-:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
+.day-header {
+  display: flex;
+  justify-content: space-between;
+  padding: 0.6rem 1rem;
+  background: var(--bg);
+  color: var(--muted);
 }
+
+.entry {
+  flex-wrap: wrap;
+  padding: 0.4rem 1rem;
+}
+
+.entry .description {
+  flex: 1;
+  min-width: 10rem;
+  border-color: transparent;
+}
+
+.entry .description:hover,
+.entry .description:focus {
+  border-color: var(--border);
+}
+
+.times input {
+  border-color: transparent;
+}
+
+.duration {
+  min-width: 3.5rem;
+  text-align: right;
+}
+
+.toast {
+  position: fixed;
+  bottom: 1.5rem;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  padding: 0.75rem 1rem;
+  background: var(--text);
+  color: white;
+  border-radius: var(--radius);
+}
+
+.toast button {
+  background: none;
+  color: white;
+  border-color: white;
+}
+
+/* ---------- timesheet ---------- */
+
+.scroll {
+  overflow-x: auto;
+}
+
+.timesheet .cell {
+  width: 4.5rem;
+  text-align: center;
+}
+
+.timesheet th.today {
+  color: var(--accent);
+}
+
+.timesheet tfoot td {
+  font-weight: 600;
+  background: var(--bg);
+}
+
+.add-row {
+  margin-top: var(--space);
+}
+
+/* ---------- lists and tables ---------- */
 
 table {
   width: 100%;
   border-collapse: collapse;
   background: var(--surface);
+  border: 1px solid var(--border);
 }
 
 th,
 td {
   text-align: left;
-  padding: 0.5rem;
+  padding: 0.55rem 0.75rem;
   border-bottom: 1px solid var(--border);
+}
+
+th {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--muted);
+  text-transform: uppercase;
 }
 
 .list {
   list-style: none;
   padding: 0;
+  margin: 0;
 }
 
 .list li {
   display: flex;
   gap: 0.75rem;
   align-items: center;
-  padding: 0.4rem 0;
+  padding: 0.5rem 0;
   border-bottom: 1px solid var(--border);
 }
 
@@ -145,15 +501,40 @@ td {
   margin-right: 0.4rem;
 }
 
+/* ---------- text ---------- */
+
 .muted {
   color: var(--muted);
+}
+
+.empty {
+  color: var(--muted);
+  text-align: center;
+  padding: 2rem;
 }
 
 .error {
   color: var(--danger);
 }
 
+.warning {
+  background: var(--warning-bg);
+  padding: 0.5rem 0.75rem;
+  border-radius: var(--radius);
+}
+
+.center-text {
+  text-align: center;
+}
+
 .center {
   text-align: center;
   margin-top: 20vh;
+}
+
+.login {
+  display: grid;
+  gap: 0.75rem;
+  max-width: 20rem;
+  margin: 15vh auto 0;
 }

@@ -1,5 +1,5 @@
 import type { CookieSerializeOptions } from '@fastify/cookie';
-import { changePasswordInput, loginInput } from '@tt/shared';
+import { changePasswordInput, loginInput, preferencesInput } from '@tt/shared';
 import { eq, sql } from 'drizzle-orm';
 import type { FastifyInstance } from 'fastify';
 import { SESSION_COOKIE, userColumns } from '../auth/authenticate.ts';
@@ -65,6 +65,17 @@ export async function loginRoutes(app: FastifyInstance, { db, redis }: Deps) {
 /** Protected: the current user's own account. */
 export async function accountRoutes(app: FastifyInstance, { db, redis }: Deps) {
   app.get('/auth/me', async (request) => request.user);
+
+  app.patch('/auth/me', async (request) => {
+    const input = preferencesInput.parse(request.body);
+    if (Object.keys(input).length === 0) return request.user;
+    const [user] = await db
+      .update(users)
+      .set(input)
+      .where(eq(users.id, request.user.id))
+      .returning(userColumns);
+    return user;
+  });
 
   app.post('/auth/password', async (request, reply) => {
     const { currentPassword, newPassword } = changePasswordInput.parse(request.body);

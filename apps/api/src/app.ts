@@ -1,3 +1,4 @@
+import websocket from '@fastify/websocket';
 import Fastify from 'fastify';
 
 type Check = () => Promise<unknown>;
@@ -9,6 +10,8 @@ interface AppOptions {
 
 export function buildApp({ logger = true, checks = {} }: AppOptions = {}) {
   const app = Fastify({ logger });
+  // On the root app, so every route may be a WebSocket route and tests can use app.injectWS().
+  app.register(websocket);
 
   app.register(
     async (api) => {

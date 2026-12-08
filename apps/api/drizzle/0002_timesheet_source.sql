@@ -1,0 +1,1 @@
+ALTER TYPE "public"."entry_source" ADD VALUE 'timesheet' BEFORE 'kiosk';

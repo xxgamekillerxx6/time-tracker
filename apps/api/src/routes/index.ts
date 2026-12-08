@@ -7,10 +7,16 @@ import type { Deps } from '../deps.ts';
 import { HttpError, notFound } from '../errors.ts';
 import { accountRoutes, loginRoutes } from './auth.ts';
 import { clientRoutes } from './clients.ts';
+import { entryRoutes } from './entries.ts';
 import { groupRoutes } from './groups.ts';
+import { liveChannel, liveRoutes } from './live.ts';
 import { projectRoutes } from './projects.ts';
 import { tagRoutes } from './tags.ts';
+import { timesheetRoutes } from './timesheet.ts';
 import { userRoutes } from './users.ts';
+
+/** Changes under these URLs are changes to someone's time. */
+const TIME_URLS = ['/api/timer', '/api/time-entries', '/api/timesheet'];
 
 /** Every /api route except the health checks. */
 export async function apiRoutes(app: FastifyInstance, { db, redis }: Deps) {
@@ -32,12 +38,23 @@ export async function apiRoutes(app: FastifyInstance, { db, redis }: Deps) {
     protectedApp.addHook('preHandler', async (request) => {
       request.user = await authenticate(request, deps);
     });
+    // Every successful change to your time tells your other tabs and devices to reload.
+    protectedApp.addHook('onResponse', async (request, reply) => {
+      const changedTime =
+        request.method !== 'GET' && TIME_URLS.some((url) => request.url.startsWith(url));
+      if (changedTime && reply.statusCode < 400) {
+        await redis.publish(liveChannel(request.user.id), 'changed');
+      }
+    });
     await protectedApp.register(accountRoutes, deps);
     await protectedApp.register(userRoutes, deps);
     await protectedApp.register(groupRoutes, deps);
     await protectedApp.register(clientRoutes, deps);
     await protectedApp.register(projectRoutes, deps);
     await protectedApp.register(tagRoutes, deps);
+    await protectedApp.register(entryRoutes, deps);
+    await protectedApp.register(timesheetRoutes, deps);
+    await protectedApp.register(liveRoutes, deps);
   });
 }
 

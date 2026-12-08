@@ -1,4 +1,7 @@
 import { z } from 'zod';
+import { isTimeZone } from './time.ts';
+
+export * from './time.ts';
 
 // ---------- building blocks ----------
 
@@ -19,6 +22,13 @@ export const changePasswordInput = z.object({
   currentPassword: z.string().min(1).max(200),
   newPassword: password,
 });
+/** Your own preferences: they decide what "today" and "this week" mean for you. */
+export const preferencesInput = z
+  .object({
+    timezone: z.string().refine(isTimeZone, 'Unknown time zone'),
+    weekStart: z.int().min(1).max(7),
+  })
+  .partial();
 
 // ---------- users & groups (admin) ----------
 
@@ -67,6 +77,52 @@ export const updateTaskInput = z
 export const createTagInput = z.object({ name });
 export const updateTagInput = z.object({ name, archived: z.boolean() }).partial();
 
+// ---------- time entries ----------
+
+/** An ISO timestamp with an offset ("2026-12-08T09:00:00Z"), turned into a Date. */
+const instant = z.iso.datetime({ offset: true }).transform((s) => new Date(s));
+/** A calendar day: "2026-12-08". */
+const isoDate = z.iso.date();
+
+const entryFields = {
+  description: z.string().trim().max(3000),
+  projectId: z.uuid().nullable(),
+  taskId: z.uuid().nullable(),
+  tagIds: z.array(z.uuid()).max(50),
+  /** Omitted on create: the project's default applies. */
+  billable: z.boolean(),
+};
+
+export const startTimerInput = z.object({
+  ...entryFields,
+  description: entryFields.description.default(''),
+  projectId: entryFields.projectId.default(null),
+  taskId: entryFields.taskId.default(null),
+  tagIds: entryFields.tagIds.default([]),
+  billable: z.boolean().optional(),
+});
+export const createEntryInput = startTimerInput
+  .extend({ startedAt: instant, endedAt: instant })
+  .refine((e) => e.endedAt > e.startedAt, {
+    message: 'Must be after the start',
+    path: ['endedAt'],
+  });
+export const updateEntryInput = z
+  .object({ ...entryFields, startedAt: instant, endedAt: instant })
+  .partial();
+
+export const entriesQuery = z.object({ from: instant, to: instant });
+export const timesheetQuery = z.object({ week: isoDate });
+export const timesheetCellInput = z.object({
+  date: isoDate,
+  projectId: z.uuid(),
+  taskId: z.uuid().nullable().default(null),
+  minutes: z
+    .int()
+    .min(0)
+    .max(24 * 60),
+});
+
 // ---------- response shapes (what the API sends back) ----------
 
 export interface User {
@@ -75,6 +131,10 @@ export interface User {
   name: string;
   role: Role;
   active: boolean;
+  /** IANA zone, e.g. "Europe/Belgrade". */
+  timezone: string;
+  /** 1 = Monday ... 7 = Sunday. */
+  weekStart: number;
 }
 
 export interface Group {
@@ -120,6 +180,49 @@ export interface Tag {
   id: string;
   name: string;
   archived: boolean;
+}
+
+export type EntrySource = 'timer' | 'manual' | 'timesheet' | 'kiosk' | 'import';
+
+export interface TimeEntry {
+  id: string;
+  description: string;
+  projectId: string | null;
+  taskId: string | null;
+  tagIds: string[];
+  billable: boolean;
+  /** ISO timestamps (UTC). */
+  startedAt: string;
+  /** null while the timer runs. */
+  endedAt: string | null;
+  source: EntrySource;
+}
+
+/** A saved entry, plus your other entries whose time overlaps it (a warning, not an error). */
+export interface SavedEntry extends TimeEntry {
+  overlaps: TimeEntry[];
+}
+
+export interface TimerState {
+  /** The running entry, or null. */
+  entry: TimeEntry | null;
+  /** The server's clock, so the browser can correct its own. */
+  serverNow: string;
+}
+
+export interface TimesheetRow {
+  projectId: string | null;
+  taskId: string | null;
+  /** Minutes per day, one number for each day of the week. */
+  minutes: number[];
+  /** Minutes per day that came from the timer or manual entries: a cell can't go below these. */
+  lockedMinutes: number[];
+}
+
+export interface Timesheet {
+  /** The seven days, "YYYY-MM-DD". */
+  days: string[];
+  rows: TimesheetRow[];
 }
 
 /** Every error response has this shape. */

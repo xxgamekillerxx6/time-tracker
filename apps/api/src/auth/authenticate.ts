@@ -24,6 +24,8 @@ export const userColumns = {
   name: users.name,
   role: users.role,
   active: users.active,
+  timezone: users.timezone,
+  weekStart: users.weekStart,
 };
 
 /** Finds the logged-in user from the session cookie, or throws 401. */

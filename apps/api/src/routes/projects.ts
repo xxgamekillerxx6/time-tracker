@@ -138,6 +138,25 @@ export async function projectRoutes(app: FastifyInstance, { db }: Deps) {
     return db.select(taskColumns).from(tasks).where(eq(tasks.projectId, id)).orderBy(tasks.name);
   });
 
+  // Every task of every project you can see, in one request: the time entry pickers need them all.
+  app.get('/tasks', async (request) => {
+    const me = request.user;
+    return db
+      .select(taskColumns)
+      .from(tasks)
+      .innerJoin(projects, eq(projects.id, tasks.projectId))
+      .leftJoin(
+        projectMembers,
+        and(eq(projectMembers.projectId, tasks.projectId), eq(projectMembers.userId, me.id)),
+      )
+      .where(
+        me.role === 'admin'
+          ? undefined
+          : or(eq(projects.isPublic, true), isNotNull(projectMembers.userId)),
+      )
+      .orderBy(tasks.name);
+  });
+
   app.post('/projects/:id/tasks', async (request, reply) => {
     const { id } = idParams.parse(request.params);
     if (!(await projectAccess(db, request.user, id)).canManage) throw forbidden();

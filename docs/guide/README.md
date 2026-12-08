@@ -35,8 +35,8 @@ Each phase ends with a checkpoint. Confirm it works before the next phase gets w
 - [x] [2.2 · Passwords and sessions](phase-2/2.2-passwords-sessions.md)
 - [x] [2.3 · Permissions and the CRUD routes](phase-2/2.3-crud-api.md)
 - [x] [2.4 · Login API, wiring it up, the first admin, integration tests](phase-2/2.4-auth-api.md)
-- [ ] [2.5 · Frontend foundation: router, API client, login, layout](phase-2/2.5-frontend-foundation.md)
-- [ ] [2.6 · Frontend pages](phase-2/2.6-frontend-pages.md) ← **checkpoint**
+- [x] [2.5 · Frontend foundation: router, API client, login, layout](phase-2/2.5-frontend-foundation.md)
+- [x] [2.6 · Frontend pages](phase-2/2.6-frontend-pages.md) ← **checkpoint**
 
 **Decided (2026-12-02): roles are `admin | user`.** "Team leader" and "project manager" are per group
 (`user_group_members.is_manager`) and per project (`project_members.is_manager`), not global roles.
@@ -65,6 +65,56 @@ overlaps (Phase 6).
 ### Phase 3: Core timekeeping engine
 A server-side live timer that survives refreshes and stays in sync across tabs (Redis pub/sub + WebSocket),
 manual entries, tags, billable flags, the weekly timesheet grid, and timezone-correct week boundaries.
+
+**Planned lessons (2026-12-07):**
+- [ ] 3.0 · Design: time entries and the edge cases to know first
+- [ ] 3.1 · UI foundation: a Clockify-style app shell and reusable components
+- [ ] 3.2 · Shared entry schemas and the duration parser (`2h`, `1:30`, `1.5`, `90m`), with unit tests
+- [ ] 3.3 · Time entry API: timer start/stop, manual entries, edit, delete, continue, tags, overlap warnings
+- [ ] 3.4 · Weeks and time zones: week ranges in the user's zone, the timesheet endpoint, DST tests
+- [ ] 3.5 · Live sync: WebSocket + Redis pub/sub, so every tab and device sees the timer at once
+- [ ] 3.6 · Time tracker page: the tracker bar, entries grouped by day, inline edit
+- [ ] 3.7 · Timesheet page: the weekly grid ← **checkpoint**
+
+**3.1 UI foundation** comes before any timer code, so the daily screens are built in the final style.
+UI was colleagues' main complaint about Redmine, and the app should feel like Clockify: same layout and
+workflow, but our own name and colours.
+- App shell: a **left sidebar** in sections (Track: Time tracker, Timesheet · Manage: Projects, Team,
+  Clients, Tags), which collapses on narrow screens.
+- Reusable components with plain React + CSS (no UI library): `Button`, `Dialog` (native `<dialog>`),
+  `Tabs`, `SearchBox`, `ConfirmButton`, loading and empty states, and colour and spacing tokens.
+- The existing pages reworked with them: one **Team** page (Members / Groups tabs), Active / Archived
+  filter and search on every list, "Create …" buttons that open a dialog, project page tabs
+  (Tasks / Members / Settings), and **a confirm step before every delete**.
+
+**Rules for Phase 3 (from decisions already made):**
+- **Project and task are optional** for timer and manual entries. Colleagues log everything against a fake
+  "development" issue in Redmine because it forces one. The Timesheet needs a project, because its rows are projects.
+- A task must belong to the chosen project. You can only log to projects you can see, and archived
+  projects, tasks and tags can't be picked for new entries.
+- New entries take their `billable` default from the project.
+- One running timer per user, enforced by the database's partial unique index. A race between two tabs
+  ends in a clean error, never in two timers.
+- The server's clock is the truth. The browser only displays `now − startedAt`, corrected for the
+  difference between its clock and the server's.
+- Stored in UTC. Shown and grouped into days and weeks in the **user's** time zone (`users.timezone`,
+  `users.week_start`). An entry that crosses midnight belongs to the day it started, and shows `+1` on its end time.
+- Overlaps are saved, and the response names the overlapping entry so the UI can warn.
+- Continue (▶) creates a **new** entry with the same description, project, task, tags and billable.
+
+**Decided (2026-12-07):**
+- **Start while a timer runs:** the running entry is stopped automatically, at the exact moment the new
+  one starts. There's no error, no gap and no overlap.
+- **Timesheet cells:** each cell (project/task × day) owns at most one entry with `source = 'timesheet'`,
+  which holds the difference. Typing a new total adjusts only that entry. Timer and manual entries are
+  never touched, and the cell can't go below the time they already add up to.
+- **Editing other people's entries** (team leaders, admins) comes in **Phase 6**, together with the audit
+  log, so no such edit is ever unlogged. Phase 3 is your own entries. Admins can read everyone's.
+- **Delete:** the entry disappears immediately and a toast offers **Undo** for a few seconds. Undo
+  re-creates the entry with the same data and tags.
+
+**Out of scope for Phase 3:** required fields, force timer, the lock date and approvals (Phase 6),
+the calendar, favorites, split and bulk edit (Phase 4), and rates (Phase 5).
 
 ### Phase 4: Calendar and productivity
 Calendar view with drag-and-drop, Pomodoro, idle detection, breaks, bulk edits, entry splitting,
